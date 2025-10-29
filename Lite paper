@@ -1,0 +1,150 @@
+🎯 Vision
+Create the first fully decentralized lottery on Solana, offering complete transparency, guaranteed fairness, and automatic redistribution to token holders.
+
+💡 Concept
+Cresus is an automated lottery protocol running 24/7 without human intervention. Every day, a transparent draw selects a winner among participants.
+Key Features
+
+⏰ Daily draws: Automatic every 24 hours
+🔒 100% on-chain: All code and logic on the blockchain
+🎲 Verifiable randomness: Using Switchboard Oracle for random generation
+💰 Fair redistribution: 90% to winner, 10% to token holders
+🤖 Autonomous: No centralized management
+
+
+🎮 How It Works
+1. Ticket Purchase
+
+Unit price: 0.1 SOL per ticket
+Unlimited purchase per user
+More tickets = higher chances of winning
+
+2. Daily Draw
+
+Automatic trigger every 24h (00:00 UTC)
+Verifiable random selection of a winning ticket
+Smart contract selects the ticket owner
+
+3. Prize Distribution
+Total pot allocation:
+
+💎 90% → Draw winner
+🪙 10% → Proportional distribution to CRESUS token holders
+
+
+🏗️ Technical Architecture
+Smart Contracts
+
+Lottery Program: Ticket and draw management
+Treasury: Fund security
+Distribution: Automatic distribution to holders
+
+Oracles
+
+Switchboard VRF: Verifiable random number generation
+Clock: Automatic draw triggering
+
+Security
+
+Third-party code audits
+Open source and verifiable
+Multisig for critical upgrades
+
+
+💎 CRESUS Token
+Utility
+
+Receives 10% of each lottery pot
+Future protocol governance
+Exclusive benefits (reduced fees, early access)
+
+Distribution
+
+45% - Public sale & liquidity
+45% - Development & operations reserve
+10% - Marketing & partnerships
+
+Tokenomics
+
+Total supply: 1,000,000,000 CRESUS
+All tokens available at launch (no vesting)
+No minting after launch
+Progressive burn via buyback (optional)
+
+
+📊 Earnings Example
+Scenario: 100 SOL pot
+ParticipantTickets boughtInvestmentProbabilityPotential winAlice50 tickets5 SOL5%90 SOLBob200 tickets20 SOL20%90 SOLCarol100 tickets10 SOL10%90 SOLCRESUS Holders--100%10 SOL distributed
+All CRESUS holders win at every draw, proportionally to their holdings.
+
+🛣️ Roadmap
+Q4 2025 - Foundation
+
+✅ Smart contract development
+✅ Security audits
+✅ Testnet deployment
+🔄 CRESUS token launch
+
+Q1 2026 - Launch
+
+🎯 Mainnet launch
+🎯 First daily draw
+🎯 Integration with major wallets
+🎯 Marketing and user acquisition
+
+Q2 2026 - Expansion
+
+🎯 Multi-tier pools (mini, standard, premium)
+🎯 Referral program
+🎯 Mobile integration
+
+Q3 2026 - Governance
+
+🎯 DAO for community governance
+🎯 Voting on protocol parameters
+🎯 Multi-chain development (optional)
+
+
+⚖️ Legality and Compliance
+The protocol operates in a decentralized manner without a central operator. Users interact directly with smart contracts.
+Important note: Participants must verify compliance with local laws concerning gambling and lotteries in their jurisdiction.
+
+🔐 Security
+Implemented Measures
+
+Open source and audited code
+No backdoors or admin privileges
+Funds secured in PDAs (Program Derived Addresses)
+Comprehensive testing and attack simulations
+
+Risks
+
+Smart contract risks (potential bugs)
+Oracle risks (Switchboard dependency)
+Regulatory risks depending on jurisdiction
+
+
+👥 Team
+Anonymous team of experienced Solana developers
+
+3 full-time blockchain developers
+1 security expert
+2 marketing/community specialists
+
+Anonymity ensures decentralization and avoids any centralized point of failure.
+
+🌐 Resources
+
+Website: [Coming soon]
+Documentation: [Coming soon]
+GitHub: [Coming soon]
+Twitter: [Coming soon]
+Discord: [Coming soon]
+Telegram: [Coming soon]
+
+
+📧 Contact
+For partnerships and inquiries: contact@[domain].com
+
+⚠️ Disclaimer
+This project carries financial risks. Only invest what you can afford to lose. This document does not constitute financial advice. DYOR (Do Your Own Research).

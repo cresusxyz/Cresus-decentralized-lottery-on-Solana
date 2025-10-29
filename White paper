@@ -1,0 +1,1590 @@
+Table of Contents
+
+Executive Summary
+Introduction
+Problem Statement
+Proposed Solution
+Technical Architecture
+Smart Contracts
+Tokenomics
+Draw Mechanism
+Prize Distribution
+Security
+Governance
+Economic Analysis
+Roadmap
+Legal Considerations
+Conclusion
+References
+
+
+1. Executive Summary
+Cresus is a fully autonomous and transparent lottery protocol built on the Solana blockchain. The system allows users to purchase tickets in SOL and automatically organizes a draw every 24 hours.
+Key features:
+
+Automated daily draws at 00:00 UTC
+90% of the pot redistributed to the winner
+10% of the pot distributed proportionally to CRESUS token holders
+Verifiable random generation via Switchboard Oracle
+Fully on-chain architecture without centralized control points
+Complete transparency and public auditability
+
+The protocol addresses a growing need for fair, transparent, and truly decentralized lottery solutions in the crypto ecosystem.
+
+2. Introduction
+2.1 Context
+The global lottery market represents over $300 billion USD annually. However, traditional lotteries suffer from several structural problems: lack of transparency, high fees, payment delays, manipulation risks, and centralization.
+Blockchain offers a unique opportunity to revolutionize this sector by bringing transparency, verifiable fairness, and complete automation.
+2.2 Why Solana?
+Solana was chosen for several technical reasons:
+
+Performance: 65,000+ TPS with transaction fees < $0.001
+Fast finality: ~400ms, enabling smooth user experience
+Mature ecosystem: Established wallets, DEXs, oracles
+Cost: Negligible fees allowing multiple ticket purchases
+Security: Proven network with Proof of Stake validation
+
+2.3 Vision
+Create the reference standard for decentralized lotteries, offering a transparent and fair alternative to traditional systems, while distributing part of the revenue to ecosystem participants.
+
+3. Problem Statement
+3.1 Traditional Lottery Problems
+Lack of transparency
+
+Opaque draw process
+Impossibility to verify fairness
+Centralized fund management
+
+High fees
+
+40-60% commission on bets
+Significant management fees
+Substantial reduction in net winnings
+
+Delays and friction
+
+Physical or geographically limited ticket purchases
+Payout delays (days/weeks)
+Complex KYC/AML
+
+Manipulation risks
+
+History of scandals and fraud
+Centralized process control
+Lack of verifiability
+
+3.2 Existing Blockchain Solution Limitations
+Pseudo-decentralization
+
+Admin keys allowing manipulation
+Dependence on centralized operators
+Uncontrolled upgradability
+
+Randomness issues
+
+Use of predictable block hashes
+Poorly implemented VRFs
+Possibility of validator manipulation
+
+Poor UX
+
+Complex interfaces
+High gas fees (on Ethereum)
+Slow confirmations
+
+Lack of sustainable economic model
+
+No value capture mechanism for the community
+Defective tokenomics
+No long-term incentive
+
+
+4. Proposed Solution
+4.1 Overview
+Cresus proposes a completely autonomous lottery protocol where:
+
+Users purchase tickets in SOL (0.1 SOL/ticket)
+A smart contract accumulates bets in a secure treasury
+Every 24h, an oracle automatically triggers the draw
+A VRF (Verifiable Random Function) selects a winning ticket
+90% of the pot is instantly transferred to the winner
+10% of the pot is distributed to CRESUS token holders proportionally
+
+No human intervention is required at any stage.
+4.2 Competitive Advantages
+Absolute transparency
+
+Audited open source code
+All transactions on-chain
+Public verifiability of the draw process
+
+Guaranteed fairness
+
+Cryptographically secure randomness
+No possibility of manipulation
+Each ticket has equal probability
+
+Economic efficiency
+
+Minimal fees (only Solana transaction fees)
+90% of pot returned to participants
+No intermediaries
+
+Optimal user experience
+
+Instant ticket purchase
+Automatically paid winnings
+Simple and intuitive interface
+
+Sustainable model
+
+Distribution to holders creating long-term alignment
+Incentive to hold the token
+Organic community growth
+
+
+5. Technical Architecture
+5.1 Technology Stack
+Blockchain Layer
+
+Solana Mainnet-Beta
+Anchor Framework v0.29+
+Rust for smart contracts
+
+Oracle Layer
+
+Switchboard V2 VRF (Verifiable Random Function)
+Switchboard On-Demand for automation
+
+Frontend
+
+React.js + TypeScript
+Solana Web3.js
+Wallet Adapter (Phantom, Solflare, etc.)
+
+Backend (optional)
+
+Node.js for indexing
+PostgreSQL for statistics
+Redis for caching
+
+5.2 Architecture Diagram
+┌─────────────────────────────────────────────────────────────┐
+│                           USERS                              │
+│                    (Solana Wallets)                          │
+└──────────────────────┬──────────────────────────────────────┘
+                       │
+                       │ Transactions
+                       │
+┌──────────────────────▼──────────────────────────────────────┐
+│                    FRONTEND dApp                             │
+│            (React + Wallet Adapter)                          │
+└──────────────────────┬──────────────────────────────────────┘
+                       │
+                       │ Web3.js
+                       │
+┌──────────────────────▼──────────────────────────────────────┐
+│                 SOLANA BLOCKCHAIN                            │
+│                                                               │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │          LOTTERY PROGRAM (Smart Contract)            │   │
+│  │                                                       │   │
+│  │  • buy_ticket()                                      │   │
+│  │  • request_draw()                                    │   │
+│  │  • consume_randomness()                              │   │
+│  │  • distribute_winnings()                             │   │
+│  └─────────────────────────────────────────────────────┘   │
+│                                                               │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │           LOTTERY STATE (PDA)                        │   │
+│  │                                                       │   │
+│  │  • total_pot: u64                                    │   │
+│  │  • ticket_count: u64                                 │   │
+│  │  • last_draw_timestamp: i64                          │   │
+│  │  • current_round: u64                                │   │
+│  └─────────────────────────────────────────────────────┘   │
+│                                                               │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │         TICKET ACCOUNTS (PDA per user)               │   │
+│  │                                                       │   │
+│  │  • owner: Pubkey                                     │   │
+│  │  • ticket_ids: Vec<u64>                              │   │
+│  │  • round: u64                                        │   │
+│  └─────────────────────────────────────────────────────┘   │
+│                                                               │
+│  ┌─────────────────────────────────────────────────────┐   │
+│  │           TREASURY (PDA)                             │   │
+│  │                                                       │   │
+│  │  • Secure SOL storage                                │   │
+│  │  • Controlled only by program                        │   │
+│  └─────────────────────────────────────────────────────┘   │
+│                                                               │
+└───────────────────────┬───────────────────────────────────────┘
+                        │
+                        │ Callback
+                        │
+┌───────────────────────▼───────────────────────────────────────┐
+│              SWITCHBOARD ORACLE                                │
+│                                                                 │
+│  • VRF for random generation                                  │
+│  • Cron for automatic triggering                              │
+│  • Verifiable and decentralized                               │
+└─────────────────────────────────────────────────────────────┘
+5.3 Data Flow
+Phase 1: Ticket Purchase
+
+User sends buy_ticket transaction with 0.1 SOL
+Program verifies validity (amount, active round)
+SOL is transferred to treasury PDA
+Unique ticket ID is assigned
+Information stored in user's ticket account
+Global ticket counter incremented
+
+Phase 2: Draw Trigger
+
+Switchboard Cron detects 24h elapsed
+request_draw transaction automatically sent
+Program verifies time delay respected
+VRF request initiated to Switchboard
+Program enters "pending_randomness" state
+
+Phase 3: Random Number Generation
+
+Switchboard oracles generate verifiable random number
+Result is cryptographically signed
+Callback transaction sent to program
+Program verifies VRF signature
+
+Phase 4: Winner Selection
+
+Program uses random number to select a ticket
+Formula: winning_ticket = randomness % total_tickets
+Winning ticket owner identified
+Amounts calculated (90% winner, 10% holders)
+
+Phase 5: Distribution
+
+90% of pot transferred to winner instantly
+10% of pot transferred to staking contract
+Holders can claim their proportional share
+Statistics updated
+New round starts automatically
+
+
+6. Smart Contracts
+6.1 Main Program: Lottery Program
+6.1.1 Data Structures
+rust#[account]
+pub struct LotteryState {
+    pub authority: Pubkey,           // Admin for upgrades (multisig)
+    pub treasury: Pubkey,            // Treasury PDA
+    pub token_mint: Pubkey,          // CRESUS token mint
+    pub staking_pool: Pubkey,        // Holder distribution pool
+    
+    pub ticket_price: u64,           // Price in lamports (0.1 SOL)
+    pub draw_interval: i64,          // Interval in seconds (86400)
+    
+    pub current_round: u64,          // Current round number
+    pub total_tickets: u64,          // Total tickets sold (current round)
+    pub total_pot: u64,              // Total accumulated pot (lamports)
+    
+    pub last_draw_timestamp: i64,    // Last draw timestamp
+    pub next_draw_timestamp: i64,    // Next draw timestamp
+    
+    pub vrf_account: Pubkey,         // Switchboard VRF account
+    pub randomness_state: RandomnessState, // Randomness state
+    
+    pub statistics: LotteryStats,    // Global stats
+    
+    pub bump: u8,                    // Bump seed for PDA
+}
+
+#[account]
+pub struct TicketAccount {
+    pub owner: Pubkey,               // Ticket owner
+    pub round: u64,                  // Related round
+    pub ticket_ids: Vec<u64>,        // Owned ticket IDs
+    pub total_spent: u64,            // Total spent in SOL
+    pub bump: u8,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone)]
+pub struct LotteryStats {
+    pub total_rounds: u64,           // Total number of rounds
+    pub total_participants: u64,     // Unique participants all-time
+    pub total_volume: u64,           // Total volume processed (SOL)
+    pub total_distributed: u64,      // Total distributed to winners
+    pub biggest_win: u64,            // Biggest win
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, PartialEq)]
+pub enum RandomnessState {
+    NotRequested,                    // Not yet requested
+    Requested,                       // Requested, awaiting
+    Fulfilled { value: [u8; 32] },  // Received
+}
+6.1.2 Instructions
+1. Initialize
+rustpub fn initialize(
+    ctx: Context<Initialize>,
+    ticket_price: u64,
+    draw_interval: i64,
+) -> Result<()>
+Initializes the program with basic parameters. Called once at deployment.
+2. Buy Ticket
+rustpub fn buy_ticket(
+    ctx: Context<BuyTicket>,
+    quantity: u8,
+) -> Result<()>
+Allows a user to buy one or more tickets for the current round.
+Validations:
+
+Transferred amount matches ticket_price * quantity
+Round is active (not drawing)
+Maximum 255 tickets per transaction
+User has sufficient SOL
+
+3. Request Draw
+rustpub fn request_draw(
+    ctx: Context<RequestDraw>,
+) -> Result<()>
+Triggers the draw process. Can be called by anyone (incentive via fees).
+Validations:
+
+At least 24h elapsed since last draw
+At least 1 ticket sold in round
+No draw in progress
+
+Actions:
+
+Marks round as "drawing in progress"
+Initiates VRF request to Switchboard
+Updates randomness_state to Requested
+
+4. Consume Randomness
+rustpub fn consume_randomness(
+    ctx: Context<ConsumeRandomness>,
+) -> Result<()>
+Automatically called by Switchboard after random number generation.
+Actions:
+
+Verifies VRF signature
+Stores random value
+Updates randomness_state to Fulfilled
+Automatically triggers select_winner
+
+5. Select Winner
+rustpub fn select_winner(
+    ctx: Context<SelectWinner>,
+) -> Result<()>
+Selects winning ticket and calculates amounts.
+Logic:
+rustlet winning_ticket_id = randomness % total_tickets;
+let winner = find_ticket_owner(winning_ticket_id);
+let winner_amount = (total_pot * 90) / 100;
+let holders_amount = total_pot - winner_amount;
+6. Distribute Winnings
+rustpub fn distribute_winnings(
+    ctx: Context<DistributeWinnings>,
+) -> Result<()>
+Executes SOL transfers.
+Actions:
+
+Transfers 90% to winner
+Transfers 10% to staking pool
+Emits WinnerSelected event
+Resets for new round
+
+7. Claim Holder Rewards
+rustpub fn claim_holder_rewards(
+    ctx: Context<ClaimRewards>,
+) -> Result<()>
+Allows CRESUS holders to claim their share of 10%.
+Calculation:
+rustlet user_share = (user_tokens * pool_balance) / total_supply;
+6.2 Staking Contract
+Manages the 10% distribution to CRESUS holders.
+rust#[account]
+pub struct StakingPool {
+    pub token_mint: Pubkey,
+    pub accumulated_rewards: u64,
+    pub total_staked: u64,
+    pub reward_per_token: u128,
+    pub last_update_time: i64,
+}
+
+#[account]
+pub struct UserStake {
+    pub owner: Pubkey,
+    pub staked_amount: u64,
+    pub reward_debt: u128,
+    pub pending_rewards: u64,
+}
+Distribution mechanism:
+
+At each draw, 10% of pot deposited in pool
+reward_per_token updated: reward_per_token += (rewards * 1e18) / total_staked
+Users can claim anytime
+Rewards calculation: pending = (staked * reward_per_token) / 1e18 - reward_debt
+
+6.3 Token Program
+Standard SPL Token with metadata.
+Characteristics:
+
+Name: Cresus
+Symbol: CRESUS
+Decimals: 9
+Supply: 1,000,000,000 CRESUS
+Mint Authority: Disabled after creation
+Freeze Authority: Disabled
+
+
+7. Tokenomics
+7.1 CRESUS Token Distribution
+AllocationPercentageTokensVestingUsePublic Sale & Liquidity45%450,000,000ImmediateInitial liquidity and fundraisingDevelopment & Operations45%450,000,000ImmediateOperational budget, audits, developmentMarketing & Partnerships10%100,000,000ImmediateCampaigns, partnerships, incentives
+Total Supply: 1,000,000,000 CRESUS
+Key Features:
+
+All tokens available at launch
+No vesting periods
+No team allocation with lock-up
+Complete transparency from day one
+
+7.2 Value Model
+The CRESUS token captures value through several mechanisms:
+1. Lottery revenue distribution
+
+10% of each pot distributed to holders
+Proportional distribution to holding
+Claimable anytime
+Automatic accumulation if not claimed
+
+2. Ecosystem utility
+
+Fee reduction for large ticket buyers
+Priority access to new pools
+Governance participation
+Staking to boost rewards
+
+3. Optional deflationary mechanism
+
+Buyback with part of protocol revenues (if voted)
+Burn of repurchased tokens
+Progressive supply reduction
+
+7.3 Revenue Projections
+Conservative assumptions:
+
+Average 1,000 tickets sold per day
+Price of 0.1 SOL per ticket
+SOL price at $150
+
+Calculations:
+
+Daily revenue: 1,000 tickets × 0.1 SOL = 100 SOL = $15,000
+Daily holder distribution: 10 SOL = $1,500
+Annual holder distribution: 3,650 SOL = $547,500
+
+APR for holders (example):
+
+If market cap of $5M and 50% of tokens staked
+APR = ($547,500 / $2,500,000) × 100 = 21.9%
+
+Optimistic scenario (5,000 tickets/day):
+
+Annual holder distribution: 18,250 SOL = $2,737,500
+APR with same market cap: 109.5%
+
+7.4 Distribution Strategy
+Public Sale (45%):
+
+Fair launch via Raydium
+Initial price: $0.01 per CRESUS
+Total raise: $4,500,000
+Immediate liquidity provision
+
+Development (45%):
+
+Transparent multisig management
+Monthly budget disclosures
+Smart contract audits
+Team salaries and operations
+Infrastructure costs
+
+Marketing (10%):
+
+Community airdrops
+Influencer partnerships
+Exchange listings
+Ambassador program
+Growth campaigns
+
+
+8. Draw Mechanism
+8.1 Randomness Generation
+The protocol uses Switchboard V2 VRF to guarantee verifiable and tamper-proof random generation.
+8.1.1 Why VRF?
+VRF (Verifiable Random Function) provides:
+
+Verifiability: Everyone can verify the result comes from the oracle
+Unpredictability: Impossible to predict result before it's revealed
+Non-bias: No party can influence the result
+Transparency: Fully on-chain process
+
+8.1.2 Technical Process
+Step 1: Request
+rust// In request_draw()
+let vrf_request = VrfRequestRandomness {
+    authority: lottery_state.key(),
+    vrf: vrf_account.key(),
+    callback: lottery_program.key(),
+};
+
+// Initiate VRF request
+switchboard_vrf::request_randomness(
+    CpiContext::new(switchboard_program, vrf_request),
+    callback_params
+)?;
+Step 2: Generation
+Switchboard oracles:
+
+Receive the request
+Collectively generate a random number
+Cryptographically sign the result
+Submit proof on-chain
+
+Step 3: Verification and Callback
+rust// In consume_randomness()
+let randomness = vrf_account.get_result()?;
+
+// Signature verification
+require!(
+    vrf_account.verify_signature()?,
+    ErrorCode::InvalidVrfSignature
+);
+
+// Store result
+lottery_state.randomness_state = RandomnessState::Fulfilled {
+    value: randomness
+};
+Step 4: Usage
+rust// In select_winner()
+let randomness = match lottery_state.randomness_state {
+    RandomnessState::Fulfilled { value } => value,
+    _ => return Err(ErrorCode::RandomnessNotReady.into()),
+};
+
+// Convert to u64 for calculation
+let random_u64 = u64::from_le_bytes(randomness[0..8].try_into().unwrap());
+
+// Select winning ticket
+let winning_ticket_id = random_u64 % lottery_state.total_tickets;
+8.2 Draw Automation
+The draw is triggered automatically via Switchboard Cron (on-chain automation).
+8.2.1 Cron Configuration
+rust#[derive(Accounts)]
+pub struct InitializeCron<'info> {
+    #[account(
+        init,
+        payer = payer,
+        space = CronAccount::SIZE,
+        seeds = [b"cron", lottery_state.key().as_ref()],
+        bump
+    )]
+    pub cron_account: Account<'info, CronAccount>,
+    
+    pub lottery_state: Account<'info, LotteryState>,
+    
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    
+    pub system_program: Program<'info, System>,
+}
+
+pub fn initialize_cron(ctx: Context<InitializeCron>) -> Result<()> {
+    let cron = &mut ctx.accounts.cron_account;
+    
+    // Configuration: trigger every 24h
+    cron.schedule = CronSchedule::Daily { hour: 0, minute: 0 };
+    cron.target_program = ctx.accounts.lottery_state.key();
+    cron.target_instruction = "request_draw".to_string();
+    cron.enabled = true;
+    
+    Ok(())
+}
+8.2.2 Automated Flow
+T+0h    : Round N starts, ticket sales active
+...
+T+23h59 : Sales still active
+T+24h00 : Switchboard Cron detects scheduled event
+T+24h01 : Automatic `request_draw` transaction sent
+T+24h02 : Sales suspended, awaiting VRF
+T+24h05 : Oracles generate and submit randomness
+T+24h06 : `consume_randomness` callback executed
+T+24h07 : `select_winner` and `distribute_winnings` executed
+T+24h08 : Round N+1 starts automatically
+8.3 Fair Winner Selection
+8.3.1 Ticket Assignment
+Each purchased ticket receives a unique sequential ID:
+rustpub fn buy_ticket(ctx: Context<BuyTicket>, quantity: u8) -> Result<()> {
+    let lottery_state = &mut ctx.accounts.lottery_state;
+    let ticket_account = &mut ctx.accounts.ticket_account;
+    
+    let start_id = lottery_state.total_tickets;
+    
+    for i in 0..quantity {
+        let ticket_id = start_id + i as u64;
+        ticket_account.ticket_ids.push(ticket_id);
+    }
+    
+    lottery_state.total_tickets += quantity as u64;
+    
+    Ok(())
+}
+Example:
+
+Alice buys 3 tickets → IDs: 0, 1, 2
+Bob buys 5 tickets → IDs: 3, 4, 5, 6, 7
+Carol buys 2 tickets → IDs: 8, 9
+Total: 10 tickets
+
+8.3.2 Probabilities
+Each ticket has equal probability of being selected:
+P(ticket_i wins) = 1 / total_tickets
+For a user owning N tickets:
+P(user wins) = N / total_tickets
+In the above example:
+
+Alice: 3/10 = 30%
+Bob: 5/10 = 50%
+Carol: 2/10 = 20%
+
+8.3.3 Selection Algorithm
+rustpub fn select_winner(ctx: Context<SelectWinner>) -> Result<()> {
+    let lottery_state = &ctx.accounts.lottery_state;
+    
+    // Get random number
+    let randomness = lottery_state.get_randomness()?;
+    let random_u64 = u64::from_le_bytes(randomness[0..8].try_into().unwrap());
+    
+    // Selection by modulo
+    let winning_ticket_id = random_u64 % lottery_state.total_tickets;
+    
+    // Find owner
+    let winner = find_ticket_owner(winning_ticket_id, ctx.remaining_accounts)?;
+    
+    msg!("Winning ticket: {}", winning_ticket_id);
+    msg!("Winner: {}", winner);
+    
+    // Emit event
+    emit!(WinnerSelectedEvent {
+        round: lottery_state.current_round,
+        winner,
+        winning_ticket: winning_ticket_id,
+        prize_amount: (lottery_state.total_pot * 90) / 100,
+        timestamp: Clock::get()?.unix_timestamp,
+    });
+    
+    Ok(())
+}
+8.4 Security Guarantees
+1. Impossibility of pre-draw manipulation
+
+Randomness doesn't exist before VRF request
+Oracles generate number after sales closure
+No actor can influence the result
+
+2. Post-draw verifiability
+
+VRF signature can be verified by anyone
+Selection algorithm is deterministic and public
+All transactions recorded on-chain
+
+3. Attack protection
+
+Front-running: Impossible because result is unpredictable
+Block manipulation: Validators cannot influence VRF
+Collusion: Switchboard oracles are decentralized and independent
+
+
+9. Prize Distribution
+9.1 Pot Allocation
+At each draw, the total accumulated pot is distributed according to the formula:
+Total Pot = number_tickets × 0.1 SOL
+
+Distribution:
+- 90% → Draw winner
+- 10% → CRESUS staking pool (holders)
+9.2 Winner Payment
+Transfer to winner is instant and automatic.
+rustpub fn distribute_winnings(ctx: Context<DistributeWinnings>) -> Result<()> {
+    let lottery_state = &ctx.accounts.lottery_state;
+    let treasury = &ctx.accounts.treasury;
+    let winner = &ctx.accounts.winner;
+    
+    let total_pot = lottery_state.total_pot;
+    let winner_amount = (total_pot * 90) / 100;
+    
+    // Transfer from treasury PDA
+    let seeds = &[
+        b"treasury",
+        lottery_state.key().as_ref(),
+        &[lottery_state.treasury_bump],
+    ];
+    let signer_seeds = &[&seeds[..]];
+    
+    let transfer_ix = anchor_lang::solana_program::system_instruction::transfer(
+        &treasury.key(),
+        &winner.key(),
+        winner_amount,
+    );
+    
+    anchor_lang::solana_program::program::invoke_signed(
+        &transfer_ix,
+        &[treasury.to_account_info(), winner.to_account_info()],
+        signer_seeds,
+    )?;
+    
+    msg!("Transferred {} lamports to winner {}", winner_amount, winner.key());
+    
+    Ok(())
+}
+Features:
+
+No processing delay
+No manual intervention required
+Negligible transaction fees (~0.000005 SOL)
+Immediate receipt in wallet
+
+9.3 Holder Distribution
+The remaining 10% is transferred to the Staking Pool for distribution to CRESUS holders.
+9.3.1 Staking Mechanism
+Holders must stake their CRESUS tokens to receive their share of revenues.
+Why staking?
+
+Avoids reward dilution by passive holders
+Creates long-term commitment
+Simplifies share calculation
+Reduces selling pressure
+
+9.3.2 Reward Calculation
+The system uses a reward per token mechanism similar to liquidity pools.
+rust// Update pool when depositing 10%
+pub fn deposit_holder_rewards(ctx: Context<DepositRewards>, amount: u64) -> Result<()> {
+    let pool = &mut ctx.accounts.staking_pool;
+    
+    if pool.total_staked > 0 {
+        // Calculate reward per token
+        let reward_per_token_increment = (amount as u128 * 1e18) / pool.total_staked as u128;
+        pool.reward_per_token += reward_per_token_increment;
+    }
+    
+    pool.accumulated_rewards += amount;
+    pool.last_update_time = Clock::get()?.unix_timestamp;
+    
+    Ok(())
+}
+
+// Claim rewards by user
+pub fn claim_rewards(ctx: Context<ClaimRewards>) -> Result<()> {
+    let pool = &ctx.accounts.staking_pool;
+    let user_stake = &mut ctx.accounts.user_stake;
+    
+    // Calculate accumulated rewards
+    let pending = ((user_stake.staked_amount as u128 * pool.reward_per_token) / 1e18)
+        - user_stake.reward_debt;
+    
+    let claimable = user_stake.pending_rewards + pending as u64;
+    
+    require!(claimable > 0, ErrorCode::NoRewardsToClaim);
+    
+    // Transfer rewards
+    transfer_from_pool(pool, ctx.accounts.user.key(), claimable)?;
+    
+    // Reset counters
+    user_stake.pending_rewards = 0;
+    user_stake.reward_debt = (user_stake.staked_amount as u128 * pool.reward_per_token) / 1e18;
+    
+    emit!(RewardsClaimedEvent {
+        user: ctx.accounts.user.key(),
+        amount: claimable,
+    });
+    
+    Ok(())
+}
+9.3.3 Distribution Example
+Initial situation:
+
+Staking pool: 100M CRESUS staked
+Daily draw: 100 SOL pot
+Holder distribution: 10 SOL
+
+Users:
+UserCRESUS Staked% of PoolRewardsAlice10M10%1 SOLBob30M30%3 SOLCarol5M5%0.5 SOLDave55M55%5.5 SOLTotal100M100%10 SOL
+After 30 days (100 SOL average pot/day):
+
+Cumulative distribution: 300 SOL
+Alice (10M staked): 30 SOL ($4,500 @ $150/SOL)
+Bob (30M staked): 90 SOL ($13,500)
+Carol (5M staked): 15 SOL ($2,250)
+Dave (55M staked): 165 SOL ($24,750)
+
+9.3.4 System Advantages
+For holders:
+
+Regular passive income
+Fair proportional distribution
+Flexible claiming (anytime)
+Automatic accumulation if not claimed
+
+For the protocol:
+
+Long-term holding incentive
+Reduced token volatility
+Aligned interests
+Token value growth
+
+9.4 Fees and Commissions
+Fee structure:
+TypeAmountDestinationTicket purchase0 fees (fixed price 0.1 SOL)TreasurySolana transaction~0.000005 SOLSolana validatorsProtocol commission0%-Staking fees0%-Claim fees0%-
+The protocol takes NO additional commission.
+100% of bets are redistributed (90% winner + 10% holders).
+
+10. Security
+10.1 Security Audits
+The protocol undergoes multiple audits before launch:
+Planned audits:
+
+OtterSec (Tier 1 Solana auditor)
+
+Complete smart contract audit
+Vulnerability analysis
+Architecture review
+
+
+Neodyme (Rust/Solana specialists)
+
+Rust-focused audit
+Integer overflow analysis
+PDA and permission review
+
+
+Immunefi Bug Bounty
+
+Public bug bounty program
+Rewards up to $100,000 for critical bugs
+Community-driven security review
+
+
+
+Audit scope:
+
+Lottery Program
+Staking Contract
+Token Program
+Switchboard VRF integration
+General architecture
+
+10.2 Attack Vectors and Mitigations
+10.2.1 Randomness Manipulation
+Risk: Attacker could try to predict or influence draw result.
+Mitigations:
+
+Use of decentralized Switchboard VRF
+Cryptographic signature verification
+Post-closure generation
+Impossibility to predict result before VRF request
+
+rust// Strict VRF signature verification
+require!(
+    vrf_account.verify_signature()?,
+    ErrorCode::InvalidVrfSignature
+);
+
+// Randomness can only be used once
+require!(
+    lottery_state.randomness_state == RandomnessState::Fulfilled,
+    ErrorCode::RandomnessNotReady
+);
+10.2.2 Reentrancy Attacks
+Risk: Malicious contract could try to reenter program during transfer.
+Mitigations:
+
+Use of Checks-Effects-Interactions pattern
+State updates BEFORE transfers
+PDAs controlling funds (no executable code)
+
+rustpub fn distribute_winnings(ctx: Context<DistributeWinnings>) -> Result<()> {
+    // 1. CHECKS
+    require!(
+        lottery_state.randomness_state == RandomnessState::Fulfilled,
+        ErrorCode::NotReadyForDistribution
+    );
+    
+    // 2. EFFECTS (modify state BEFORE transfers)
+    lottery_state.current_round += 1;
+    lottery_state.total_pot = 0;
+    lottery_state.total_tickets = 0;
+    lottery_state.randomness_state = RandomnessState::NotRequested;
+    
+    // 3. INTERACTIONS (transfers last)
+    transfer_to_winner()?;
+    transfer_to_holders_pool()?;
+    
+    Ok(())
+}
+10.2.3 Integer Overflow/Underflow
+Risk: Calculations could overflow and cause unexpected behavior.
+Mitigations:
+
+Rust uses checked arithmetic by default in debug mode
+Explicit use of checked_* methods in production
+Comprehensive testing with extreme values
+
+rust// Use checked arithmetic
+let winner_amount = lottery_state.total_pot
+    .checked_mul(90)
+    .ok_or(ErrorCode::MathOverflow)?
+    .checked_div(100)
+    .ok_or(ErrorCode::MathOverflow)?;
+
+let holders_amount = lottery_state.total_pot
+    .checked_sub(winner_amount)
+    .ok_or(ErrorCode::MathOverflow)?;
+10.2.4 Front-Running
+Risk: Attacker could observe pending transaction and try to front-run it.
+Mitigations:
+
+Draw result is unpredictable until generation
+No advantage to buying tickets after trigger
+Automatic sales closure during draw
+
+rust// Verify round is open
+require!(
+    lottery_state.randomness_state == RandomnessState::NotRequested,
+    ErrorCode::RoundClosed
+);
+10.2.5 Privilege Escalation
+Risk: Attacker could try to obtain admin privileges.
+Mitigations:
+
+No admin privileges after initialization
+Authority key controlled by multisig (5/7 signatures required)
+Upgrades only via governance (future)
+7-day timelock for critical modifications
+
+rust#[account]
+pub struct LotteryState {
+    pub authority: Pubkey, // Multisig 5/7
+    // ...
+}
+
+// Protected instruction
+#[access_control(is_authority(&ctx.accounts.authority, &ctx.accounts.lottery_state))]
+pub fn emergency_pause(ctx: Context<EmergencyPause>) -> Result<()> {
+    // Only in case of critical bug discovery
+    // Requires multisig vote
+}
+10.2.6 Sybil Attacks
+Risk: Attacker could create multiple wallets to manipulate system.
+Impact: Limited because:
+
+Each ticket costs 0.1 SOL (real cost)
+More tickets = more fees paid
+No advantage to fragmenting purchases
+Probability remains proportional to amount invested
+
+No specific mitigation needed: economic cost naturally deters.
+10.3 Operational Security
+10.3.1 Key Management
+Authority Key (Multisig):
+
+Controlled by 7 signers
+5 signatures required for any action
+Signers: 4 core team + 3 community members
+Signer rotation every 6 months
+
+Program Deploy Key:
+
+Transferred to multisig after deployment
+Used only for critical upgrades
+7-day timelock before execution
+
+Treasury:
+
+PDA controlled only by program
+No private key exists
+Transfers only via authorized instructions
+
+10.3.2 Monitoring
+24/7 monitoring system:
+
+Alerts on suspicious transactions
+VRF and uptime monitoring
+Price/volume anomaly tracking
+Team wallet surveillance
+
+Public dashboard:
+
+Real-time statistics
+Draw history
+System health
+Oracle uptime
+
+10.3.3 Incident Response Plan
+Level 1 - Minor bug:
+
+Fix via standard upgrade
+Transparent communication
+Timeline: 1-2 weeks
+
+Level 2 - Critical bug without fund loss:
+
+Emergency pause via multisig
+Immediate correction
+Correction audit
+Redeployment within 48h
+
+Level 3 - Funds at risk:
+
+Immediate protocol pause
+Fund migration to new secure contract
+Complete audit before restart
+Affected user refunds if necessary
+
+10.4 Testing and Simulations
+Comprehensive test suite:
+bash# Unit tests
+anchor test
+
+# Integration tests  
+ts-node tests/integration/*.ts
+
+# Fuzzing
+cargo-fuzz run lottery_fuzz
+
+# Load testing
+k6 run tests/load/stress-test.js
+Tested scenarios:
+
+Purchase of 1 to 255 simultaneous tickets
+Draws with 1 to 1,000,000 tickets
+Concurrency (100+ simultaneous users)
+Edge cases (overflow, underflow, division by zero)
+Simulated attacks (reentrancy, front-running)
+Oracle failures
+
+10.5 Open Source Code
+Complete transparency:
+
+Source code published on GitHub
+MIT License
+Complete documentation
+Community contributions accepted
+
+Repository structure:
+cresus-lottery/
+├── programs/
+│   ├── lottery/          # Main program
+│   └── staking/          # Staking contract
+├── tests/                # Test suite
+├── app/                  # Frontend
+├── sdk/                  # TypeScript SDK
+└── docs/                 # Documentation
+
+11. Governance
+11.1 Initial Phase (Months 1-12)
+Multisig control:
+
+5/7 signatures required
+Decisions limited to critical upgrades
+Complete vote transparency
+Prior community communication
+
+Decisions under multisig:
+
+Security upgrades
+Parameter adjustments (if necessary)
+Development budget management
+Strategic partnerships
+
+11.2 DAO Transition (Month 12+)
+DAO creation:
+
+Voting based on CRESUS holding
+1 CRESUS = 1 vote
+Minimum quorum: 10% of total supply
+Required majority: 66%
+
+DAO powers:
+
+Parameter modifications (ticket price, distribution ratio)
+Development budget allocation
+New feature additions
+Partnerships and integrations
+Token buyback and burn
+
+Proposal process:
+
+Creation: Any holder with 100K+ CRESUS can create proposal
+Discussion: 7-day period for community debate
+Voting: 5-day voting period
+Timelock: If approved, 3-day delay before execution
+Execution: Automatic on-chain execution
+
+11.3 Governable Parameters
+ParameterInitial valueDAO modifiableTicket price0.1 SOL✅ YesWinner/holder ratio90/10✅ YesDraw frequency24h✅ YesMax tickets per transaction255✅ YesBuyback enabledNo✅ YesNew poolsN/A✅ Yes
+11.4 Security Mechanisms
+Vote delegation:
+
+Holders can delegate their votes
+Revocation possible anytime
+Delegation transparency
+
+Emergency veto:
+
+Multisig retains veto right during first 12 months
+Usable only if proposal endangers protocol
+Requires public justification
+Removed after 12 months
+
+Malicious proposals:
+
+Challenge mechanism
+Proposer slashing (deposit loss)
+Automatic blacklist
+
+
+12. Economic Analysis
+12.1 Revenue Model
+The protocol generates value through ticket sales volume.
+Revenue formula:
+Daily revenue = Number_tickets × Ticket_price
+Holder distribution = Revenue × 10%
+Projections (conservative):
+MetricMonth 1Month 6Month 12Month 24Tickets/day5002,0005,00010,000Revenue/day (SOL)502005001,000Holder distribution/day (SOL)52050100Holder distribution/month (SOL)1506001,5003,000Annual distribution (SOL)1,8007,20018,00036,000
+In USD (SOL @ $150):
+
+M1: $270,000/year distributed to holders
+M6: $1,080,000/year
+M12: $2,700,000/year
+M24: $5,400,000/year
+
+12.2 Token Valuation
+Valuation methods:
+1. Cash Flow Model (DCF)
+Value = Sum(Future_Cash_Flows / (1 + discount_rate)^t)
+If annual distribution of $2.7M at M12 and 20% rate:
+Value = $2.7M / 0.20 = $13.5M market cap
+Price per token = $13.5M / 1B tokens = $0.0135
+2. Yield Model
+Price = Annual_distribution / Target_APR
+If 25% target APR for stakers:
+If $2.7M distributed and 50% staked (500M tokens)
+Price = ($2.7M / 500M) / 0.25 = $0.0216
+Market cap = $21.6M
+3. Sector Comparison
+ProtocolTypeMarket CapAnnual RevenueP/S RatioPoolTogetherLottery~$50M~$5M10xLottery.comTrad lottery~$100M~$20M5xCresus (M12 projection)Lottery$15-25M$5.5M3-5x
+12.3 Token Dynamics
+Buying pressure:
+
+Attractive yields for stakers
+Accumulation to boost rewards
+Growth speculation
+Governance purchases
+
+Selling pressure:
+
+Profit taking from early investors
+Sales to pay taxes on rewards
+Market volatility reactions
+
+Equilibrium:
+Model tends toward equilibrium where:
+Staking_yield ≈ Risk_free_rate + Risk_premium
+With 5% risk-free rate and 15-20% risk premium:
+Equilibrium APR ≈ 20-25%
+12.4 Stress Scenarios
+Bear Scenario (tickets/day < 200):
+
+Holder distribution: ~$100K/year
+APR < 10% for stakers
+Selling pressure on token
+Mitigation: Cost reduction, aggressive marketing, gamification
+
+Base Scenario (tickets/day = 2,000):
+
+Holder distribution: ~$1M/year
+APR 15-20% for stakers
+Supply/demand equilibrium
+Goal: Maintain this minimum level
+
+Bull Scenario (tickets/day > 10,000):
+
+Holder distribution: ~$5M+/year
+APR 30-50% for stakers
+Strong token demand
+Result: Significant price appreciation
+
+12.5 Competitor Comparison
+CriteriaCresusPoolTogetherTraditional LotteryDecentralization✅ Total⚠️ Partial❌ CentralizedTransparency✅ 100%✅ 100%❌ OpaqueFees✅ 0%✅ 0%❌ 40-60%Holder distribution✅ 10%❌ 0%❌ 0%Payment speed✅ Instant✅ Instant❌ Days/weeksAuditability✅ On-chain✅ On-chain❌ LimitedAccessibility✅ Global✅ Global❌ Geo-restrictedFrequency✅ Daily⚠️ Variable⚠️ Weekly
+Main competitive advantage:
+10% distribution to holders, creating unique alignment between players and investors.
+
+13. Roadmap
+13.1 Phase 1: Foundation (Q4 2025)
+Development ✅
+
+✅ Smart contract architecture
+✅ Lottery Program development
+✅ Staking Contract development
+✅ Switchboard VRF integration
+✅ Unit and integration tests
+
+Security 🔄
+
+🔄 OtterSec audit (in progress)
+🔄 Neodyme audit (planned)
+📅 Immunefi bug bounty program
+📅 Penetration testing
+
+Token 🔄
+
+🔄 CRESUS token creation
+🔄 Initial distribution
+📅 DEX listing (Raydium, Orca)
+
+Community 📅
+
+📅 Discord/Telegram launch
+📅 Awareness campaign
+📅 Influencer partnerships
+📅 AMA and education
+
+13.2 Phase 2: Launch (Q1 2026)
+Mainnet 🎯
+
+🎯 Solana Mainnet deployment
+🎯 First round initialization
+🎯 Ticket sales opening
+🎯 First daily draw
+
+Frontend 🎯
+
+🎯 dApp launch
+🎯 Major wallet integration
+🎯 Statistics dashboard
+🎯 Mobile-responsive interface
+
+Marketing 🎯
+
+🎯 Launch campaign
+🎯 Airdrops and incentives
+🎯 Solana project partnerships
+🎯 CMC/CoinGecko listings
+
+Monitoring 🎯
+
+🎯 24/7 monitoring setup
+🎯 System alerts
+🎯 Admin dashboard
+🎯 Support system
+
+13.3 Phase 3: Growth (Q2 2026)
+New Features 🎯
+
+🎯 Multi-tier pools (mini/standard/premium)
+
+Mini: 0.01 SOL/ticket, 50 SOL pot
+Standard: 0.1 SOL/ticket, 500 SOL pot
+Premium: 1 SOL/ticket, 5,000 SOL pot
+
+
+🎯 Referral system (5% bonus)
+🎯 Multipliers for large CRESUS holders
+🎯 Weekly lucky draws (super jackpots)
+
+Integrations 🎯
+
+🎯 Developer SDK
+🎯 Public API
+🎯 Embeddable widgets
+🎯 Telegram/Discord bots
+
+Expansion 🎯
+
+🎯 DAO partnerships
+🎯 Wallet integration
+🎯 CEX listings (Gate.io, MEXC)
+🎯 International expansion
+
+13.4 Phase 4: Maturity (Q3 2026)
+Governance 🎯
+
+🎯 DAO transition
+🎯 First community votes
+🎯 DAO treasury
+🎯 Multisig veto removal
+
+Innovation 🎯
+
+🎯 Lottery NFTs (collectible tickets)
+🎯 Gamification and achievements
+🎯 Tournaments and competitions
+🎯 Metaverse/gaming integration
+
+Optimization 🎯
+
+🎯 Transaction cost reduction
+🎯 UX improvements
+🎯 Performance optimizations
+🎯 Native mobile apps
+
+13.5 Phase 5: Ecosystem (Q4 2026+)
+Multi-chain (optional, if voted) 🔮
+
+🔮 Bridge to other L1s
+🔮 Unified liquidity
+🔮 Cross-chain governance
+
+Derivative products 🔮
+
+🔮 Lottery insurance
+🔮 Prediction markets
+🔮 Yield optimization vaults
+🔮 Lottery-backed stablecoins
+
+Institutional partnerships 🔮
+
+🔮 Major DeFi protocol integration
+🔮 Gaming/metaverse partnerships
+🔮 Traditional chain collaborations
+
+
+14. Legal Considerations
+14.1 Legal Status
+Protocol nature:
+Cresus is a decentralized autonomous protocol without central operating entity.
+Characteristics:
+
+No company managing the service
+Immutable and autonomous smart contracts
+No custody of user funds
+Direct blockchain interaction
+
+14.2 Game Classification
+Debate: Lottery vs Skill Game
+Arguments for "skill game":
+
+Users can calculate their probabilities
+Strategic choice of purchase timing
+Not pure chance (each ticket has known probability)
+
+Arguments for "lottery":
+
+Result depends on randomness (VRF)
+No skill required to win
+Traditional lottery format
+
+Adopted position:
+We consider Cresus a decentralized lottery to maximize transparency.
+14.3 Jurisdictional Compliance
+🇺🇸 United States
+
+Status: Gray area
+Issue: Lotteries regulated state by state
+Approach: US IP geoblocking (recommended)
+Alternative: Legal consultation if US expansion desired
+
+🇪🇺 European Union
+
+Status: Varies by country
+France: FDJ monopoly, non-compliant
+Malta, Gibraltar: More permissive
+Approach: Selective geoblocking or license obtaining
+
+🇬🇧 United Kingdom
+
+Status: Regulated by UK Gambling Commission
+Required: License to operate
+Approach: Geoblocking or license obtaining
+
+🌍 Other jurisdictions
+
+Asia: Highly variable (Singapore strict, Philippines permissive)
+LATAM: Generally more flexible
+Africa: Limited regulation
+
+General recommendation:
+Geoblock strictest jurisdictions (US, UK, FR, SG) to minimize legal risks.
+14.4 KYC/AML
+Protocol position:
+Cresus is an autonomous smart contract collecting no personal data.
+No KYC required because:
+
+Direct wallet-to-contract interaction
+No centralized entity
+No custody
+Public and traceable on-chain transactions
+
+However:
+
+Users responsible for local compliance
+Exchanges listing CRESUS may impose KYC
+Recommendation to use legitimate funds
+
+14.5 Taxation
+For winners:
+
+Crypto gains generally taxable
+Rates vary by jurisdiction
+Declaration responsibility lies with user
+Recommendation: consult local tax advisor
+
+For holders receiving rewards:
+
+Distribution may be considered income
+Staking rewards generally taxable
+Varies by jurisdiction
+
+Tax disclaimer:
+"Cresus does not provide tax advice. Users are responsible for their local tax compliance regarding lottery winnings and staking income."
+14.6 Terms and Conditions
+ToS included in dApp:
+
+Mandatory acceptance before use
+Limitation of liability
+User assumption of risks
+Arbitration in case of dispute
+Geo-restrictions
+
+Key points:
+
+"As-is" service without warranties
+Smart contract risks disclosed
+No recourse in case of loss
+User responsible for legal compliance
+Prohibition for minors (<18 years globally)
+
+14.7 Disclaimer
+General disclaimer:
+"The Cresus protocol is decentralized open-source software deployed on the Solana blockchain. There is no operator, company, or entity controlling the protocol. Users interact directly with smart contracts at their own risk.
+Using Cresus may not be legal in your jurisdiction. It is your responsibility to verify and comply with local laws concerning gambling and lotteries.
+Winnings and losses in the lottery, as well as staking income, may have tax implications. Consult a qualified tax advisor.
+This document does not constitute investment, legal, or tax advice. DYOR (Do Your Own Research)."
+
+15. Conclusion
+15.1 Summary
+Cresus proposes an innovative solution to revolutionize the lottery sector by combining:
+✅ Complete transparency via Solana blockchain
+✅ Guaranteed fairness through decentralized oracles (Switchboard VRF)
+✅ Full autonomy with automated smart contracts
+✅ Sustainable economic model distributing 10% to holders
+✅ Optimal user experience (instantaneity, minimal fees)
+✅ Enhanced security (multiple audits, open source code)
+15.2 Unique Value Proposition
+Cresus distinguishes itself through its holder redistribution model, creating alignment of interests between:
+
+Players (90% of pot to winner)
+Investors (10% of pot to holders)
+Ecosystem (organic growth via incentives)
+
+This model generates a positive network effect where more participants = more revenue for all.
+15.3 Long-Term Vision
+Short term (6-12 months):
+Establish Cresus as the reference for decentralized lotteries on Solana, with 2,000+ tickets sold daily.
+Medium term (1-2 years):
+Become the dominant multi-chain lottery protocol with a community of 100K+ active users.
+Long term (3-5 years):
+Create a complete lottery-as-a-service ecosystem, allowing other projects to easily integrate lottery mechanisms.
+15.4 Call to Action
+For users:
+Participate in a truly fair lottery where your chances are transparent and verifiable.
+For investors:
+Capture a share of revenues generated by a high-growth potential protocol in a $300B+ market.
+For developers:
+Contribute to open source code and help build the future of decentralized lotteries.
+For the community:
+Join us to democratize lottery access and create a fairer system for all.
+
+16. References
+16.1 Technical Documentation
+
+Solana Documentation
+https://docs.solana.com
+Anchor Framework
+https://www.anchor-lang.com
+Switchboard Oracle
+https://docs.switchboard.xyz
+SPL Token Program
+https://spl.solana.com/token
+
+16.2 Academic Research
+
+Verifiable Random Functions (Micali, Rabin, Vadhan, 1999)
+Smart Contract Security (Atzei, Bartoletti, Cimoli, 2017)
+Decentralized Lottery Mechanisms (Miller, Bentov, 2016)
+
+16.3 Audits and Security
+
+OtterSec - https://osec.io
+Neodyme - https://neodyme.io
+Immunefi - https://immunefi.com
+
+16.4 Comparables and Market
+
+PoolTogether - https://pooltogether.com
+Global Lottery Market Report - Research and Markets, 2024
+Crypto Gaming Report - DappRadar, 2025
+
+16.5 Regulation
+
+EU Gambling Laws - European Gaming and Betting Association
+US State Lottery Regulations - NASPL
+UK Gambling Commission Guidelines
+
+
+Appendices
+Appendix A: Glossary
+APR (Annual Percentage Rate): Annual yield rate
+DAO: Decentralized Autonomous Organization
+DEX: Decentralized Exchange
+DeFi: Decentralized Finance
+KYC: Know Your Customer
+Lamports: Smallest unit of SOL (1 SOL = 1,000,000,000 lamports)
+PDA: Program Derived Address (Solana account controlled by a program)
+SOL: Solana native token
+SPL: Solana Program Library
+TPS: Transactions Per Second
+VRF: Verifiable Random Function
+Appendix B: Key Formulas
+Win probability:
+P(win) = owned_tickets / total_tickets
+Holder distribution:
+User_reward = (user_staked_tokens / total_staked_tokens) × (pot × 0.10)
+APR for stakers:
+APR = (annual_holder_revenue / staked_token_value) × 100
+Winning ticket:
+winning_ticket = VRF_output % total_tickets
+Appendix C: Contract Addresses
+Mainnet (coming soon):
+
+Lottery Program: TBD
+Token Mint (CRESUS): TBD
+Staking Pool: TBD
+Treasury: TBD
+
+Devnet (testing):
+
+Lottery Program: CresusXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+Token Mint: CRESUSXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+Appendix D: Useful Links
+
+Website: https://cresus.xyz (example)
+GitHub: https://github.com/cresus-lottery
+Documentation: https://docs.cresus.xyz
+Discord: https://discord.gg/cresus
+Twitter: https://twitter.com/cresus_lottery
+Telegram: https://t.me/cresus_lottery
+
